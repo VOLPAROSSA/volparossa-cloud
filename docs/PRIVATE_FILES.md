@@ -118,6 +118,13 @@ The retained journal records uncertain work and replacement copies; this bridge
 accepts the existing additive v2 repair report without pretending those charges
 have disappeared.
 
+With the [Debian installer](../README.md#debian-13-amd64-development-package),
+use `/usr/bin/volparossa` for `coreBinary` and
+`/run/volparossa/control/agent.sock` for `controlSocket`. Run the packaged CLI
+as the owner in a session explicitly granted Core operator access. The same
+installation can serve Mail. Use Cloud's own private journal and provider
+grants for the selected file.
+
 ```sh
 node scripts/cloud-file.mjs create \
   --config /absolute/private/core.private.json \
