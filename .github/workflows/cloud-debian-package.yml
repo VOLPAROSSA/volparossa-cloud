@@ -49,6 +49,11 @@ jobs:
       - name: Build the Cloud package from the checked-out application
         run: |
           set -eu
+          workspace=$(realpath -- "$GITHUB_WORKSPACE")
+          test "$(pwd -P)" = "$workspace"
+          export GIT_CONFIG_COUNT=2
+          export GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$workspace"
+          export GIT_CONFIG_KEY_1=safe.directory GIT_CONFIG_VALUE_1="$workspace/core-provenance"
           test "$(git rev-parse HEAD)" = "$CLOUD_REVISION"
           mkdir -p build
           sh packaging/debian/build.sh --build core-provenance build/debian
