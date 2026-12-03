@@ -138,7 +138,7 @@ Obtain the `cloud-app-candidate-*` artifact and checksum through the
 authenticated development channel. Unpack the artifact into its own directory.
 The installer previews the transaction, then requests administrator
 authorization for installation.
-[Tested Cloud installer and installation transcript](https://github.com/VOLPAROSSA/volparossa/actions/runs/47151089572/attempts/1)
+[Tested Cloud installer and installation transcripts](https://github.com/VOLPAROSSA/volparossa/actions/runs/47172819652/attempts/1)
 
 ```sh
 sha256sum --check volparossa-cloud-debian13-amd64.tar.gz.sha256
@@ -149,6 +149,9 @@ tar -xzf volparossa-cloud-debian13-amd64.tar.gz
 
 The installer reuses a compatible Core installed by Mail or another app. If Core
 is missing, it installs Core and its matching DNS worker in the same transaction.
+Run `./installer/volparossa-app-install --check-core` for the compatibility
+report. If it reports `unmanaged_core_installation`, resolve the existing
+manual installation before proceeding. The installer preserves its files.
 
 The `volparossa-cloud` package runs the existing owner recovery adapter with a
 private Node.js runtime. Use `volparossa-cloud --help` to list its commands. In
