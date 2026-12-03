@@ -1,0 +1,10 @@
+Package: volparossa-cloud
+Version: 0.1.0~dev1
+Section: net
+Priority: optional
+Architecture: amd64
+Maintainer: VOLPAROSSA contributors
+Depends: volparossa, volparossa-core-apps (= 1), python3 (>= 3.11), gpg, gpg-agent, gpgconf, ca-certificates, libc6, libgcc-s1, libstdc++6, libatomic1
+Description: owner-local recovery and DAV adapter (development build)
+ Import selected files, manage private catalogs and explicitly start an
+ authenticated loopback DAV service using owner-supplied configuration.

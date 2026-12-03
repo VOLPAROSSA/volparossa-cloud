@@ -1,0 +1,85 @@
+name: Cloud owner adapter Debian package
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feat/cloud-debian-package]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: debian:13-slim@sha256:ab3b3c8c5159eebfca4376430132d53c4d425f869c765ecbe47177a030da575d
+    env:
+      CLOUD_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - name: Prepare disposable Debian 13 amd64
+        run: |
+          set -eu
+          test "$(dpkg --print-architecture)" = amd64
+          apt-get -o Acquire::Retries=3 update
+          apt-get install -y --no-install-recommends ca-certificates git jq python3 xz-utils \
+            gpg gpg-agent gpgconf libstdc++6 libatomic1 passwd util-linux diffutils
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.CLOUD_REVISION }}
+          persist-credentials: false
+
+      - name: Select the Core revision that owns the Node pin and archive reader
+        id: core
+        run: echo "revision=$(cat packaging/debian/core-revision)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: VOLPAROSSA/volparossa
+          ref: ${{ steps.core.outputs.revision }}
+          path: core-provenance
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/integration/cloud-private-file-pins.json
+            /tests/integration/agent-private-task-code.py
+
+      - name: Build the Cloud package from the checked-out application
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$CLOUD_REVISION"
+          mkdir -p build
+          sh packaging/debian/build.sh --build core-provenance build/debian
+
+      - name: Unpack with dpkg and recover synthetic bytes as an unprivileged owner
+        run: |
+          set -eu
+          cd build/debian
+          sha256sum --strict -c SHA256SUMS
+          set -- ./*.deb
+          test "$#" -eq 1
+          test "$(dpkg-deb -f "$1" Package)" = volparossa-cloud
+          test "$(dpkg-deb -f "$1" Architecture)" = amd64
+          depends=$(dpkg-deb -f "$1" Depends)
+          for relation in volparossa 'volparossa-core-apps (= 1)'; do
+            printf '%s\n' "$depends" | tr ',' '\n' | sed 's/^ *//' | grep -Fx "$relation"
+          done
+          control=$(mktemp -d)
+          dpkg-deb -e "$1" "$control"
+          test "$(ls -A "$control")" = control
+          dpkg --unpack "$1"
+          test "$(dpkg-query -W -f='${Status}' volparossa-cloud)" = 'install ok unpacked'
+          useradd --create-home cloud-owner
+          install -m 0644 ../../packaging/debian/smoke-owner.sh /tmp/cloud-smoke-owner.sh
+          runuser -u cloud-owner -- sh /tmp/cloud-smoke-owner.sh
+
+      - name: Archive the tested development package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloud-debian13-amd64-${{ env.CLOUD_REVISION }}-${{ github.run_attempt }}
+          path: build/debian/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30

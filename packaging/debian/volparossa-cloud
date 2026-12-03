@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-only
+set -eu
+
+usage() {
+    printf '%s\n' \
+        'Usage: volparossa-cloud COMMAND [ARGUMENTS]' \
+        '  cloud-file     import, create, deposit, restore, restore-local' \
+        '  cloud-catalog  create, inspect' \
+        '  cloud-serve    --config PATH, or resume-upload --config PATH --request PATH' \
+        'See /usr/share/doc/volparossa-cloud/ for owner configuration and examples.'
+}
+case ${1:-} in
+    --help) usage; exit 0 ;;
+    cloud-file|cloud-catalog|cloud-serve) command=$1; shift ;;
+    *) usage >&2; exit 64 ;;
+esac
+base=/usr/lib/volparossa-cloud
+exec "$base/bin/node" "$base/scripts/$command.mjs" "$@"

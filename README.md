@@ -132,6 +132,31 @@ device; second-device recovery remains work in progress.
 
 [Build and open the original Files recovery interface →](docs/RECOVERY_WEB.md)
 
+## Debian 13 amd64 development package
+
+The `volparossa-cloud` package runs the existing owner recovery adapter with a
+private Node.js runtime. Use `volparossa-cloud --help` to list its commands. In
+the [file](docs/PRIVATE_FILES.md), [catalog and DAV](docs/OFFLINE_READ.md) and
+[upload](docs/OWNER_UPLOADS.md) examples, replace `node scripts/cloud-file.mjs`
+with `volparossa-cloud cloud-file`, and use the same convention for
+`cloud-catalog` and `cloud-serve`. Supply owner configuration for each operation.
+For example, to start the foreground DAV service for an existing private catalog:
+
+```sh
+volparossa-cloud cloud-serve --config /absolute/private/service.private.json
+```
+
+The package depends on the shared Core and its application interface version 1.
+Installation adds files only. Owner state, credentials and any separately built
+original Files UI assets must be supplied by the owner.
+
+The [package workflow](.github/workflows/cloud-debian-package.yml) builds in
+disposable Debian 13 amd64, unpacks the archive with dpkg, then runs the packaged
+`cloud-file restore-local` as an unprivileged owner. It compares recovered bytes
+and checks refusal of a world-readable recovery key. The development artifact
+contains the Debian archive and its SHA-256 checksum. Full Core installation,
+peer recovery and OpenCloud account compatibility have separate evidence.
+
 ## Development
 
 The dependency-free JavaScript runs on Node.js 24 or newer. Private-file tests
