@@ -134,6 +134,22 @@ device; second-device recovery remains work in progress.
 
 ## Debian 13 amd64 development package
 
+Obtain the `cloud-app-candidate-*` artifact and checksum through the
+authenticated development channel. Unpack the artifact into its own directory.
+The installer previews the transaction, then requests administrator
+authorization for installation.
+[Tested Cloud installer and installation transcript](https://github.com/VOLPAROSSA/volparossa/actions/runs/47151089572/attempts/1)
+
+```sh
+sha256sum --check volparossa-cloud-debian13-amd64.tar.gz.sha256
+tar -xzf volparossa-cloud-debian13-amd64.tar.gz
+./installer/install
+./installer/install --install
+```
+
+The installer reuses a compatible Core installed by Mail or another app. If Core
+is missing, it installs Core and its matching DNS worker in the same transaction.
+
 The `volparossa-cloud` package runs the existing owner recovery adapter with a
 private Node.js runtime. Use `volparossa-cloud --help` to list its commands. In
 the [file](docs/PRIVATE_FILES.md), [catalog and DAV](docs/OFFLINE_READ.md) and
@@ -147,15 +163,16 @@ volparossa-cloud cloud-serve --config /absolute/private/service.private.json
 ```
 
 The package depends on the shared Core and its application interface version 1.
-Installation adds files only. Owner state, credentials and any separately built
-original Files UI assets must be supplied by the owner.
+The owner supplies state, credentials and any separately built original Files
+UI assets. Starting the DAV listener requires the explicit `cloud-serve` command.
 
 The [package workflow](.github/workflows/cloud-debian-package.yml) builds in
 disposable Debian 13 amd64, unpacks the archive with dpkg, then runs the packaged
 `cloud-file restore-local` as an unprivileged owner. It compares recovered bytes
 and checks refusal of a world-readable recovery key. The development artifact
-contains the Debian archive and its SHA-256 checksum. Full Core installation,
-peer recovery and OpenCloud account compatibility have separate evidence.
+contains the Debian archive and its SHA-256 checksum. The combined installer
+trial exercised Mail first, then installed and removed Cloud with the same
+Core package pair.
 
 ## Development
 
