@@ -68,3 +68,12 @@ profile. Its synthetic backend is not evidence of GPG or peer-storage recovery.
 - [Published SDK identity](https://registry.npmjs.org/@opencloud-eu/web-client/8.0.0)
 - [Original read adapter](https://github.com/opencloud-eu/web/blob/11e699ac82fda4dd113ac3ceb2ecb2dd74574045/packages/web-client/src/webdav/getFileContents.ts)
 - [Original listing adapter](https://github.com/opencloud-eu/web/blob/11e699ac82fda4dd113ac3ceb2ecb2dd74574045/packages/web-client/src/webdav/listFiles.ts)
+
+## Debian development package
+
+The Debian package contains the official Node.js Linux x64 executable and its
+complete upstream license, including bundled components. Core's pinned runtime
+record authenticates the archive, the executable and the license. The package
+installs the executable under `/usr/lib/volparossa-cloud/bin/node` and the
+license under `/usr/share/doc/volparossa-cloud/Node-LICENSE`. The original
+Image helper license stays beside the vendored sources.
